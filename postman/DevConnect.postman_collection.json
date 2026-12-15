@@ -1,0 +1,227 @@
+{
+  "info": {
+    "_postman_id": "f5aa7f08-b4a3-44f9-a919-bbb0d36d51bc",
+    "name": "DevConnect API",
+    "description": "Run this collection after starting the app with docker compose up --build.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "const suffix = Date.now();",
+          "pm.collectionVariables.set(\"developerEmail\", `ada-${suffix}@example.test`);",
+          "pm.collectionVariables.set(\"developerPhone\", `+1555${String(suffix).slice(-8)}`);"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          },
+          "response": []
+        },
+        {
+          "name": "API status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/status"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Developers",
+      "item": [
+        {
+          "name": "Create developer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Developer created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const response = pm.response.json();",
+                  "pm.environment.set(\"developerId\", response.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ada Lovelace\",\n  \"email\": \"{{developerEmail}}\",\n  \"phoneNumber\": \"{{developerPhone}}\",\n  \"bio\": \"Builds thoughtful and reliable software.\",\n  \"yearsOfExperience\": 8,\n  \"githubUrl\": \"https://github.com/ada\",\n  \"linkedinUrl\": \"https://linkedin.com/in/ada\",\n  \"skills\": [\"Java\", \"Spring\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          },
+          "response": []
+        },
+        {
+          "name": "List developers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/developers"
+          },
+          "response": []
+        },
+        {
+          "name": "Get developer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Search developers by skill",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/developers/search?skill=java"
+          },
+          "response": []
+        },
+        {
+          "name": "Replace developer",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ada Byron\",\n  \"email\": \"{{developerEmail}}\",\n  \"phoneNumber\": \"{{developerPhone}}\",\n  \"bio\": \"Builds thoughtful and reliable software.\",\n  \"yearsOfExperience\": 9,\n  \"githubUrl\": \"https://github.com/ada\",\n  \"linkedinUrl\": \"https://linkedin.com/in/ada\",\n  \"skills\": [\"Java\", \"Kotlin\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Patch developer",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ada Lovelace Byron\",\n  \"githubUrl\": null\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Project created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const response = pm.response.json();",
+                  "pm.environment.set(\"projectId\", response.projectId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect API\",\n  \"description\": \"A collaborative developer project.\",\n  \"ownerId\": {{developerId}},\n  \"githubUrl\": \"https://github.com/example/devconnect\",\n  \"skills\": [\"Java\", \"Spring\"],\n  \"members\": []\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects"
+          },
+          "response": []
+        },
+        {
+          "name": "List projects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/projects"
+          },
+          "response": []
+        },
+        {
+          "name": "Get project",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Search projects by skill",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/projects/search?skill=java"
+          },
+          "response": []
+        },
+        {
+          "name": "Get projects by developer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/projects/developers/{{developerId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Replace project",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect REST API\",\n  \"description\": \"A collaborative developer project.\",\n  \"githubUrl\": \"https://github.com/example/devconnect\",\n  \"skills\": [\"Java\", \"PostgreSQL\"],\n  \"members\": []\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Patch project",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated with PostgreSQL persistence.\",\n  \"githubUrl\": null\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

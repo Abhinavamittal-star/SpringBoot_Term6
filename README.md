@@ -15,6 +15,45 @@ Requirements:
 - Maven Wrapper 3.10.0
 - PostgreSQL for the normal runtime profile
 
+### Quick start with Docker Compose (recommended)
+
+Docker Compose starts both PostgreSQL and the Spring Boot application. No local Java,
+Maven, or PostgreSQL installation is required.
+
+```powershell
+git clone https://github.com/ayushsharmasst/DevConnect-2.git
+cd DevConnect-2
+docker compose up --build
+```
+
+The API starts at `http://localhost:8080`. PostgreSQL is available on
+`localhost:5432` with the local development credentials in `compose.yaml`.
+The database is persisted in the `devconnect-postgres` Docker volume.
+
+To customize the local ports or PostgreSQL credentials, copy `.env.example` to
+`.env` and edit it before running Compose:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build
+```
+
+Stop the containers with `docker compose down`. Add `--volumes` only when you also
+want to delete all persisted PostgreSQL data.
+
+### Postman
+
+1. Start the application with `docker compose up --build`.
+2. Import `postman/DevConnect.postman_collection.json`.
+3. Import `postman/DevConnect.postman_environment.json`.
+4. Select the **DevConnect Local** environment.
+5. Run the collection in order.
+
+The collection creates a developer, captures its ID, creates a project using that
+ID, and exercises the health, list, search, get, PUT, and PATCH endpoints.
+
+### Local Java setup
+
 Create a PostgreSQL database and user, then provide credentials through environment variables:
 
 ```powershell
