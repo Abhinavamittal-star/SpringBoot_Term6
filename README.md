@@ -175,3 +175,28 @@ List/search responses are bounded summaries containing `projectId`, `projectTitl
 - PostgreSQL restart persistence should be checked with a local database before submission.
 
 The equivalent request checklist is in [docs/api-request-checklist.md](./docs/api-request-checklist.md).
+
+## Film Festival Submission Portal (Labs 02 and 03)
+
+This repository also contains the Film Festival Submission Portal lab project in
+`edu.sst.filmfestivalsubmissionportal`, separate from the DevConnect application.
+Run its main class explicitly:
+
+```powershell
+$env:DB_URL = "jdbc:postgresql://localhost:5432/devconnect"
+$env:DB_USERNAME = "postgres"
+$env:DB_PASSWORD = "<local database password>"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.main-class=edu.sst.filmfestivalsubmissionportal.FilmFestivalSubmissionPortalApplication"
+```
+
+Flyway creates the filmmaker-profile, genre-tag, and film-entry tables. The API
+uses `/api/v1/filmmaker-profiles` and `/api/v1/film-entries`; the matching request
+checklist and JSON examples are in `docs/api-request-checklist.md`. Both APIs share
+the configured database and port when run separately; only one application should
+be started on port 8080 at a time.
+
+The Film Festival test suite runs against the isolated H2 `test` profile as part of:
+
+```powershell
+.\mvnw.cmd -Dtest=FilmFestivalSubmissionPortalTests test
+```

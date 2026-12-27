@@ -70,3 +70,62 @@ Run:
 ```
 
 The test suite uses H2 and verifies create/list/get/PUT/PATCH, skill searches, project relationships, duplicate project titles, missing IDs, and DTO response shapes.
+
+## Film Festival Submission Portal (Labs 02 and 03)
+
+Run `edu.sst.filmfestivalsubmissionportal.FilmFestivalSubmissionPortalApplication`
+explicitly and use `http://localhost:8080`. The app uses the configured PostgreSQL
+database; Flyway applies `V2__create_film_festival_schema.sql`.
+
+### Filmmaker profiles
+
+1. `POST /api/v1/filmmaker-profiles` — expect `201`.
+
+   ```json
+   {
+     "filmmakerName": "Mira Chen",
+     "email": "mira@example.test",
+     "bio": "Independent filmmaker and editor.",
+     "genreTags": ["Drama", "Documentary"]
+   }
+   ```
+
+2. `GET /api/v1/filmmaker-profiles/{id}` — expect `200` with the profile fields.
+3. `GET /api/v1/filmmaker-profiles?page=0&size=20` — expect a page response.
+4. `GET /api/v1/filmmaker-profiles/search?tag=drama&page=0&size=20` — expect case-insensitive tag matches without duplicate profiles.
+5. `PUT /api/v1/filmmaker-profiles/{id}` — replace all profile fields; expect `200`.
+6. `PATCH /api/v1/filmmaker-profiles/{id}` with `{"filmmakerName":"Mira C."}` — omitted fields remain unchanged.
+7. `DELETE /api/v1/filmmaker-profiles/{id}` — expect `204` if it owns no film entries; otherwise expect `409`.
+8. Reusing an email with different casing returns `409`; missing IDs return `404`.
+
+### Film entries
+
+1. `POST /api/v1/film-entries` — expect `201`; `ownerId` must refer to an existing profile.
+
+   ```json
+   {
+     "filmTitle": "Quiet Harbor",
+     "synopsis": "A family returns to its coastal hometown.",
+     "genreTags": ["Drama"],
+     "ownerId": 1
+   }
+   ```
+
+2. `GET /api/v1/film-entries/{id}` — expect `200`.
+3. `GET /api/v1/film-entries?page=0&size=20` — expect a page response.
+4. `GET /api/v1/film-entries/search?tag=drama&page=0&size=20` — expect case-insensitive tag matches without duplicate entries.
+5. `GET /api/v1/film-entries/owners/{ownerId}?page=0&size=20` — expect entries owned by that profile.
+6. `PUT /api/v1/film-entries/{id}` — replace all writable entry fields; expect `200`.
+7. `PATCH /api/v1/film-entries/{id}` with `{"filmTitle":"New title"}` — omitted fields remain unchanged; empty and explicit-null patches return `400`.
+8. `DELETE /api/v1/film-entries/{id}` — expect `204`; missing IDs return `404`.
+
+All five list/search/owner collection routes accept zero-based `page` (default `0`)
+and `size` (default `20`, maximum `100`). Empty or out-of-range results return
+`200` with an empty `content` array. Invalid input returns `400`, and each page
+includes `content`, `page`, `size`, `totalElements`, and `totalPages`.
+
+Run the focused automated checks with:
+
+```powershell
+.\mvnw.cmd -Dtest=FilmFestivalSubmissionPortalTests test
+```
